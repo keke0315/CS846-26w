@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Action - Microblog{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-md-8">
+      <h4>{{ message or 'Action Result' }}</h4>
+      <div class="card mb-3">
+        <div class="card-body">
+          <pre class="bg-light p-3" style="white-space:pre-wrap;">{{ payload_str }}</pre>
+        </div>
+      </div>
+      <div class="mb-2">
+        <a href="{{ redirect_to or url_for('web_index') }}" class="btn btn-primary">Return</a>
+        {% if payload_obj and payload_obj.get('user') %}
+          <a href="/web/users/{{ payload_obj['user']['username'] }}" class="btn btn-outline-secondary">Go to profile</a>
+        {% endif %}
+        {% if payload_obj and payload_obj.get('post') %}
+          <a href="/web/posts/{{ payload_obj['post']['id'] }}" class="btn btn-outline-secondary">View post</a>
+        {% endif %}
+        <button id="copy-json" class="btn btn-light">Copy JSON</button>
+      </div>
+      <script>
+        (function(){
+          const __json_text = {{ payload_str|tojson }};
+          const btn = document.getElementById('copy-json');
+          if (btn && navigator && navigator.clipboard) {
+            btn.addEventListener('click', function(){
+              navigator.clipboard.writeText(__json_text).then(function(){
+                alert('JSON copied to clipboard');
+              }).catch(function(){
+                alert('Copy failed');
+              });
+            });
+          }
+        })();
+      </script>
+    </div>
+  </div>
+{% endblock %}

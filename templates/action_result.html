@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Action Result - Microblog{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <h4 class="card-title">{{ message }}</h4>
+          <p>If you are not redirected automatically, click the button below.</p>
+          <a href="{{ redirect_to }}" class="btn btn-primary">Return</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% if delay and delay|int > 0 %}
+    <script>
+      // redirect_to and delay_ms are safe-encoded
+      const __redirect_to = {{ redirect_to|tojson }};
+      const __delay_ms = {{ (delay|int * 1000) | int }};
+      setTimeout(function(){ window.location.href = __redirect_to; }, __delay_ms);
+    </script>
+  {% endif %}
+{% endblock %}

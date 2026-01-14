@@ -1,0 +1,6 @@
+Flask==2.2.5
+pytest==7.4.2
+SQLAlchemy==2.0.45
+Flask-Login==0.6.3
+Flask-SQLAlchemy==3.0.5
+Werkzeug==2.3.7

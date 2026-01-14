@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Microblog{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h3 class="card-title">Create an account</h3>
+          <p class="text-muted">Join the microblog. Short posts, public feed.</p>
+          <div id="register-msg"></div>
+          <form id="register-form" action="/register" method="post">
+            <div class="form-group">
+              <label>Username</label>
+              <input class="form-control" name="username" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label>
+              <input class="form-control" name="password" type="password" required />
+            </div>
+            <div class="form-group">
+              <label>Bio</label>
+              <input class="form-control" name="bio" />
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Register</button>
+          </form>
+          <div id="register-result" class="mt-3"></div>
+          <script>
+            document.addEventListener('DOMContentLoaded', function(){
+              var form = document.getElementById('register-form');
+              var msg = document.getElementById('register-msg');
+              var result = document.getElementById('register-result');
+              if (!form) return;
+              form.addEventListener('submit', async function(e){
+                e.preventDefault();
+                msg.innerHTML = '';
+                result.innerHTML = '';
+                var username = form.username.value.trim();
+                var password = form.password.value;
+                var bio = form.bio.value;
+                if (!username || !password) {
+                  msg.innerHTML = '<div class="alert alert-danger">username and password required</div>';
+                  return;
+                }
+                var btn = form.querySelector('button[type=submit]');
+                btn.disabled = true; btn.textContent = 'Registering...';
+                try {
+                  var resp = await fetch('/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                    body: JSON.stringify({username: username, password: password, bio: bio})
+                  });
+                  var data = await resp.json();
+                  if (resp.ok) {
+                    result.innerHTML = '<div class="alert alert-success">Registered as <strong>' + data.user.username + '</strong></div>';
+                    var profileBtn = document.createElement('a'); profileBtn.href = '/web/users/' + data.user.username; profileBtn.className = 'btn btn-primary mr-2'; profileBtn.textContent = 'Go to profile';
+                    var homeBtn = document.createElement('a'); homeBtn.href = '/'; homeBtn.className = 'btn btn-secondary'; homeBtn.textContent = 'Back to feed';
+                    result.appendChild(profileBtn); result.appendChild(homeBtn);
+                    form.reset(); form.style.display = 'none';
+                  } else {
+                    var err = data.error || data.message || 'unknown error';
+                    msg.innerHTML = '<div class="alert alert-danger">' + err + '</div>';
+                  }
+                } catch (e) {
+                  msg.innerHTML = '<div class="alert alert-danger">Network error</div>';
+                } finally {
+                  btn.disabled = false; btn.textContent = 'Register';
+                }
+              });
+            });
+          </script>
+          <p class="mt-2 text-center"><a href="/web/login">Already have an account? Login</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

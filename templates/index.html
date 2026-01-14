@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Feed - Microblog{% endblock %}
+
+{% block content %}
+  <div class="row">
+    <div class="col-md-8">
+      <h2>Global Feed</h2>
+
+      {% if current_user.is_authenticated %}
+        <form action="/posts" method="post" class="mb-3">
+          <div class="form-group">
+            <textarea name="body" rows="3" class="form-control" placeholder="What's happening?" maxlength="280"></textarea>
+          </div>
+          <input type="hidden" name="from_web" value="1" />
+          <button class="btn btn-primary">Post</button>
+        </form>
+      {% else %}
+        <p><a href="/web/login">Login</a> or <a href="/web/register">Register</a> to post.</p>
+      {% endif %}
+
+      {% for item in posts %}
+        <div class="post">
+          <div class="d-flex justify-content-between">
+            <div><strong><a href="/web/users/{{ item.author.username }}">{{ item.author.username }}</a></strong></div>
+            <div class="text-muted">{{ item.post.timestamp }}</div>
+          </div>
+          <div class="mt-2"><a href="/web/posts/{{ item.post.id }}">{{ item.post.body }}</a></div>
+          <div class="mt-2">Likes: {{ item.likes }}
+            <form action="/posts/{{ item.post.id }}/like" method="post" style="display:inline;">
+              <input type="hidden" name="from_web" value="1" />
+              <button class="btn btn-sm btn-outline-primary">Like</button>
+            </form>
+          </div>
+          <div class="mt-2">
+            {% for r in item.replies %}
+              <div class="reply">- {{ r.reply }} <small class="text-muted">by {{ r.user_id }}</small></div>
+            {% endfor %}
+            {% if current_user.is_authenticated %}
+              <form action="/posts/{{ item.post.id }}/reply" method="post" class="mt-2">
+                <input type="hidden" name="from_web" value="1" />
+                <div class="input-group">
+                  <input class="form-control" name="body" placeholder="Reply..." maxlength="280" />
+                  <div class="input-group-append">
+                    <button class="btn btn-outline-secondary">Reply</button>
+                  </div>
+                </div>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">About</h5>
+          <p class="card-text">A minimal microblog demo. No DMs, no followers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
